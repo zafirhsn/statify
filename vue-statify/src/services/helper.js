@@ -1,41 +1,71 @@
 import LZ from 'lz-string';
 
+// Spotify login uses the Authorization Code flow with PKCE, the flow Spotify
+// requires for browser apps (the old implicit "response_type=token" flow was removed).
+const SPOTIFY_CLIENT_ID = "d4557495633b429a85292698a89e5978";
+const SPOTIFY_REDIRECT_URI = `${import.meta.env.VUE_APP_FRONTEND_URL}/dashboard`;
+const PKCE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
 
 export default {
-  getHashParams() {
-    let hashParams = {};
-    let e, r = /([^&;=]+)=?([^&;]*)/g,
-        q = window.location.hash.substring(1);
-    while ( e = r.exec(q)) {
-      hashParams[e[1]] = decodeURIComponent(e[2]);
+  // Query parameters Spotify adds when redirecting back: code and state, or error and state
+  getAuthParams() {
+    return Object.fromEntries(new URLSearchParams(window.location.search));
+  },
+  validAuthParams() {
+    let params = this.getAuthParams();
+    return Boolean(params.code && params.state && params.state === localStorage.getItem("state") && localStorage.getItem("code_verifier"));
+  },
+  generateRandomString(length = 16, chars = "abcdefghijklmnopqrstuvwxyz") {
+    let values = crypto.getRandomValues(new Uint8Array(length));
+    let result = "";
+    for (let value of values) {
+      result += chars[value % chars.length];
     }
-    return hashParams;
+    return result;
   },
-  validHashParams() {
-    let hashObj = this.getHashParams();
-    let numargs = 4;
-    return (Object.keys(hashObj).length === numargs && hashObj.hasOwnProperty("access_token") && hashObj.hasOwnProperty("token_type") && hashObj.hasOwnProperty("expires_in") && hashObj.hasOwnProperty("state") && hashObj["state"] === localStorage.getItem("state"))
+  async generateCodeChallenge(verifier) {
+    let digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    return btoa(String.fromCharCode(...new Uint8Array(digest)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   },
-  generateRandomString() {
-    let letters = "abcdefghijklmnopqrstuvwxyz";
-    let length = 16;
-    let state = "";
-    for (let i = 0; i < length; i++) {
-      state += letters[Math.floor(Math.random() * letters.length)];
-    }
-    return state;
-  },
-  generateAuthorizationString() {
+  async generateAuthorizationString() {
     let state = this.generateRandomString();
+    // The verifier stays in this browser; Spotify only sees its hash until the code is exchanged
+    let codeVerifier = this.generateRandomString(64, PKCE_CHARS);
+    localStorage.setItem("code_verifier", codeVerifier);
+    let codeChallenge = await this.generateCodeChallenge(codeVerifier);
+
     let url  = "https://accounts.spotify.com/authorize?" +
     new URLSearchParams({
-      client_id: "d4557495633b429a85292698a89e5978",
-      response_type: "token",
-      redirect_uri: `${import.meta.env.VUE_APP_FRONTEND_URL}/dashboard`,
+      client_id: SPOTIFY_CLIENT_ID,
+      response_type: "code",
+      redirect_uri: SPOTIFY_REDIRECT_URI,
       state: state,
+      code_challenge_method: "S256",
+      code_challenge: codeChallenge,
       scope: "user-read-private user-read-email user-top-read playlist-modify-public playlist-modify-private"
     }).toString();
     return {state, url};
+  },
+  // Exchange the one-time code from the redirect for an access token.
+  // Resolves to { access_token, token_type, expires_in, refresh_token, scope }.
+  async exchangeCodeForToken(code) {
+    let res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: SPOTIFY_CLIENT_ID,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: SPOTIFY_REDIRECT_URI,
+        code_verifier: localStorage.getItem("code_verifier")
+      })
+    });
+    localStorage.removeItem("code_verifier");
+    if (!res.ok) {
+      throw { status: res.status, body: await res.text() };
+    }
+    return res.json();
   },
   /** 
   @param {Object} tokenObj JSON object of token in localStorage

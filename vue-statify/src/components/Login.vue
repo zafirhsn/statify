@@ -55,8 +55,8 @@ import helper from '../services/helper'
       }
     },
     methods: {
-      authorizeUser() {
-        let obj = helper.generateAuthorizationString();
+      async authorizeUser() {
+        let obj = await helper.generateAuthorizationString();
         localStorage.setItem("state", obj.state);
         window.location = obj.url;
       }   

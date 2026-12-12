@@ -544,15 +544,33 @@ export default {
     const updateState = async () => {
       if (!this.$store.state.loggedIn) {
 
-        if (helper.validHashParams()) {
-          //console.log("Valid hash in URL");
+        if (helper.validAuthParams()) {
+          // ^ Spotify redirected back with a one-time code. Exchange it for an access token,
+          // then drop the code from the URL so a reload doesn't try to reuse it.
+          let authParams = helper.getAuthParams();
+          window.history.replaceState(null, "", window.location.pathname);
 
-          // ^ Get the params from the url and store them in an object. Add a timestamp to the object and create the string access token as well
-          let hashObj = helper.getHashParams();
-          let time = Math.floor(new Date().getTime() / 1000);
-          hashObj["time"] = time;
-          let spotifyToken = JSON.stringify(hashObj.access_token);
-          spotifyToken = spotifyToken.slice(1, spotifyToken.length - 1);
+          let tokenData;
+          try {
+            tokenData = await helper.exchangeCodeForToken(authParams.code);
+          } catch (e) {
+            localStorage.removeItem("user");
+            sessionStorage.removeItem("data");
+            localStorage.removeItem("apitoken");
+            helper.setState(this);
+            this.$router.push('/');
+            return;
+          }
+
+          // ^ Keep the same fields the old implicit flow put in the URL hash, plus a timestamp
+          let hashObj = {
+            access_token: tokenData.access_token,
+            token_type: tokenData.token_type,
+            expires_in: String(tokenData.expires_in),
+            state: authParams.state,
+            time: Math.floor(new Date().getTime() / 1000)
+          };
+          let spotifyToken = tokenData.access_token;
 
           // ^ Get profile data and listening data
           let listeningData;
