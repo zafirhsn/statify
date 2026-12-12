@@ -7,7 +7,12 @@
       <v-btn rounded variant="flat" color="#1DB954" class="text-white mr-4" @click="login()"><img src="../assets//Spotify_Icon_RGB_White.png">Connect to Spotify</v-btn>
     </v-app-bar>
 
-    <!-- //^ Profile Picture Here --> 
+    <!-- //^ Loading screen while the backend (which may be waking up) sends this user's data -->
+    <backend-loader v-if="!dataArrived" :key="loadAttempt" :error="errMsg" :retryable="retryable" :messages="loadingMessages" @retry="loadUser()"></backend-loader>
+
+    <template v-else>
+
+    <!-- //^ Profile Picture Here -->
     <v-row class="mt-12">
       <v-col class="mt-12" align="center">
         <img class="welcome-image" :src="profile_image">
@@ -115,6 +120,7 @@
 
     </template>
 
+    </template>
 
   </v-container>
 </template>
@@ -125,6 +131,7 @@ import api from '../services/api/api'
 import _TopItem from './_TopItem.vue';
 import _TopLists from './_TopLists.vue'
 import _TopGenres from './_TopGenres.vue';
+import _BackendLoader from './_BackendLoader.vue';
 
   export default {
     data() {
@@ -138,7 +145,17 @@ import _TopGenres from './_TopGenres.vue';
         },
         error: false,
         errMsg: "",
+        retryable: false,
+        loadAttempt: 0,
         dataArrived: false,
+        loadingMessages: [
+          "Waking up the Statify server…",
+          "Looking up your friend's music…",
+          "Fetching their top artists…",
+          "Sorting their favorite tracks…",
+          "Counting up their genres…",
+          "Almost there…"
+        ],
         compareData: false,
         artistTimeFrame: "0",
         trackTimeFrame: "0",
@@ -167,6 +184,7 @@ import _TopGenres from './_TopGenres.vue';
       }
     },
     components: {
+      'backend-loader': _BackendLoader,
       'top-item': _TopItem,
       'top-lists': _TopLists,
       'top-genres': _TopGenres
@@ -177,6 +195,47 @@ import _TopGenres from './_TopGenres.vue';
         localStorage.setItem("state", obj.state);
         window.location = obj.url;
       },   
+      // ^ Get the shared user's information from db
+      loadUser() {
+        // A new key restarts the loading screen's messages and progress
+        this.loadAttempt++;
+        this.error = false;
+        this.errMsg = "";
+        this.retryable = false;
+
+        api.getUser(this.$store.state.sharedUser.id).then(res=> {
+
+          this.display_name = res.body.profile.display_name;
+          this.user_id = res.body.profile.id;
+          this.profile_image = res.body.profile.images[0].url;
+
+          let artists = [];
+          let tracks = [];
+          for (let key in res.body.data) {
+            res.body.data[key].forEach(item=> {
+              if (key === "artists") {
+                artists.push(helper.decompressData(item));
+              } else {
+                tracks.push(helper.decompressData(item));
+              }
+            })
+          }
+          this.listening_data = { artists, tracks };
+          this.dataArrived = true;
+        }).catch(e=> {
+          this.error = true;
+          if (e && e.status === 401) {
+            this.errMsg = "This user isn't sharing their music right now.";
+          }
+          else if (e && e.status === 404) {
+            this.errMsg = "We couldn't find that user.";
+          }
+          else {
+            this.errMsg = "We couldn't load this profile. The server may still be waking up.";
+            this.retryable = true;
+          }
+        })
+      },
       login() {
         sessionStorage.setItem("sharedUser", this.$route.params.id);
         this.authorizeUser();
@@ -194,36 +253,7 @@ import _TopGenres from './_TopGenres.vue';
       }
     },
     created() {
-
-      // ^ Get the shared user's information from db
-      api.getUser(this.$store.state.sharedUser.id).then(res=> {
-
-        this.display_name = res.body.profile.display_name;
-        this.user_id = res.body.profile.id;
-        this.profile_image = res.body.profile.images[0].url;
-
-        for (let key in res.body.data) {
-          res.body.data[key].forEach(item=> {
-            if (key === "artists") {
-              this.listening_data.artists.push(helper.decompressData(item));
-            } else {
-              this.listening_data.tracks.push(helper.decompressData(item));
-            }
-          
-          })
-        }
-      }).catch(e=> {
-        if (e && e.status === 401) {
-          // TODO: Display error message to user 
-          this.errMsg = "You do not have permission to view this data";
-          this.error = true;
-        } 
-        else if (e && e.status === 404) {
-          // TODO: Display error message to user
-          this.errMsg = "That user does not exist";
-          this.error = true;
-        }
-      })
+      this.loadUser();
     }
   }
 </script>

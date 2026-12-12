@@ -48,6 +48,7 @@
 
 <script>
 import helper from '../services/helper'
+import api from '../services/api/api'
 
   export default {
     data() {
@@ -80,6 +81,8 @@ import helper from '../services/helper'
       }
     },
     created() {
+      // Start waking the backend now, so it's ready by the time the user is back from Spotify
+      api.wakeBackend();
       //console.log("====TESTING ENV VARS===")
       //console.log(this.backendURL);
       //console.log(this.$store.state.sharedUser);
