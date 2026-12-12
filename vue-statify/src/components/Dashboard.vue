@@ -1,6 +1,11 @@
 <template>
     <v-container>
 
+    <!-- // ^ LOADING SCREEN while the backend (which may be waking up) sends the user's data -->
+    <backend-loader v-if="!dataArrived" :error="loadError" retryable @retry="retryLoad"></backend-loader>
+
+    <template v-else>
+
     <!-- // ^ APP BAR NAV-->
     <v-app-bar scroll-behavior="elevate" height="80" color="white">
       <v-spacer></v-spacer>
@@ -56,12 +61,7 @@
     <v-row class="mt-12">
       <v-col class="mt-12" align="center">
 
-        <v-fade-transition>
-          <v-skeleton-loader tile height="150" width="150" type="image" v-if="!dataArrived">
-        </v-skeleton-loader>
-
-        <img v-else class="welcome-image" :src="profile_image">
-      </v-fade-transition>
+        <img class="welcome-image" :src="profile_image">
       </v-col>
       <v-col  class="mt-12" align="center" v-if="compareData">
         <img class="welcome-image" :src="sharedUser.profile.images[0].url" v-if="compareData">
@@ -90,9 +90,6 @@
         <!-- // TODO: Conditionally render generate playlist button --> 
       </v-col>
     </v-row>
-
-    <!-- // Sections below read listening_data by index, so wait until it has loaded -->
-    <template v-if="dataArrived">
 
     <!-- // ^ AT A GLANCE -->
     <v-row>
@@ -289,10 +286,10 @@
       </v-col>
     </v-row>
 
-    </template>
-
     <!-- // ^ SHARE-LINK COMPONENT -->
     <share-link :shareable_link="shareable_link" :sharing="sharing" @updateSharing="sharing = $event"></share-link>
+
+    </template>
 
   </v-container>
 </template>
@@ -308,6 +305,7 @@ import _ShareLink from './_ShareLink.vue';
 import _TopLists from './_TopLists.vue';
 import _TopGenres from './_TopGenres.vue';
 import Differences from './Differences.vue'
+import _BackendLoader from './_BackendLoader.vue'
 
 export default {
   data() {
@@ -330,10 +328,12 @@ export default {
       vuetify: {
         closeOnContentClick: false
       },
-      dataArrived: false
+      dataArrived: false,
+      loadError: ""
     }
   },
   components: {
+    'backend-loader': _BackendLoader,
     'top-item': _TopItem,
     'share-link': _ShareLink,
     'top-lists': _TopLists,
@@ -528,6 +528,10 @@ export default {
       localStorage.removeItem("apitoken");
       helper.setState(this);
       this.$router.push('/');
+    },
+    retryLoad() {
+      // Reload so the dashboard re-runs its startup from the session in storage
+      window.location.reload();
     }
   },
   // TODO: Add before route enter logic
@@ -846,11 +850,18 @@ export default {
       helper.printState(this);
     }
 
+    const loadFailed = "We couldn't load your music data. The server may still be waking up.";
     updateState().then(()=> {
-      this.dataArrived = true;
+      // Only show the dashboard once there's data to show; otherwise offer a retry
+      // (unless startup already sent the user back to the login page)
+      if (this.listening_data.artists.length) {
+        this.dataArrived = true;
+      } else if (this.$route.name === 'dashboard') {
+        this.loadError = loadFailed;
+      }
     }).catch(e=> {
-      // TODO: Simulate long loads using dataArrived in order to test skeleton loaders
       console.log(e);
+      this.loadError = loadFailed;
     });
   }
 }
