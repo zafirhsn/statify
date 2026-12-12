@@ -172,8 +172,8 @@ import _TopGenres from './_TopGenres.vue';
       'top-genres': _TopGenres
     },
     methods: {
-      authorizeUser() {
-        let obj = helper.generateAuthorizationString();
+      async authorizeUser() {
+        let obj = await helper.generateAuthorizationString();
         localStorage.setItem("state", obj.state);
         window.location = obj.url;
       },   
