@@ -3,17 +3,17 @@
     <v-row class="ma-5">
       <v-col align="center">
         <!-- // TODO: Pick a better name -->
-        <h1 class="display-4 font-weight-thin">Statify</h1>
-        <p class="subtitle-1">Your music in numbers</p>
+        <h1 class="text-h1 font-weight-thin">Statify</h1>
+        <p class="text-subtitle-1">Your music in numbers</p>
       </v-col>
     </v-row>
 
     <v-row class="ma-12" justify="center">
       <v-col align="center" justify="center">   
-        <v-card raised>
+        <v-card elevation="8">
           <i class="fas fa-headphones fa-5x mt-10"></i>
           <v-card-title  style="justify-content: center;">
-            <p class="title mt-3 font-weight-regular">Visualize Your Music</p>
+            <p class="text-h6 mt-3 font-weight-regular">Visualize Your Music</p>
           </v-card-title>
           <v-divider class="mt-n4 mb-5"></v-divider>
           <v-card-subtitle>
@@ -22,10 +22,10 @@
         </v-card>
       </v-col>
       <v-col align="center" justify="center">
-        <v-card raised>
+        <v-card elevation="8">
           <i class="fas fa-user-friends fa-5x mt-10"></i>
           <v-card-title style="justify-content: center;">
-            <p class="title mt-3 font-weight-regular">Share With Friends</p>
+            <p class="text-h6 mt-3 font-weight-regular">Share With Friends</p>
           </v-card-title>
           <v-divider class="mt-n4 mb-5"></v-divider>
           <v-card-subtitle>
@@ -37,7 +37,7 @@
 
     <v-row class="mt-12">
       <v-col align="center">
-        <v-btn color="#1DB954" class="white--text" x-large rounded @click="authorizeUser()"><img src="../assets//Spotify_Icon_RGB_White.png">Connect to Spotify</v-btn>
+        <v-btn color="#1DB954" class="text-white" size="x-large" rounded @click="authorizeUser()"><img src="../assets//Spotify_Icon_RGB_White.png">Connect to Spotify</v-btn>
       </v-col>
     </v-row>
       
@@ -52,7 +52,6 @@ import helper from '../services/helper'
   export default {
     data() {
       return {
-        backendURL: process.env.VUE_APP_BACKEND_URL
       }
     },
     methods: {
@@ -97,7 +96,7 @@ import helper from '../services/helper'
     margin-right: 10px;
   }
 
-  .container {
+  .v-container {
     height: 100%;
       /*background-color: #000000;*/
     /*#5B00BA*/
@@ -116,11 +115,11 @@ import helper from '../services/helper'
     color: #fff;
   }
 
-  .v-card__title {
+  .v-card-title {
     word-break: normal;
   }
 
-  .col {
+  .v-col {
     min-width: 200px;
   }
 

@@ -1,9 +1,5 @@
-import Vue from 'vue';
-import Vuetify from 'vuetify/lib';
-// import SpotifyIcon from '../assets/Spotify_Icon_RGB_White.png'
+import '@mdi/font/css/materialdesignicons.css';
+import 'vuetify/styles';
+import { createVuetify } from 'vuetify';
 
-Vue.use(Vuetify);
-
-export default new Vuetify({
-
-});
+export default createVuetify({});

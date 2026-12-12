@@ -2,40 +2,31 @@
     <v-container>
 
     <!-- // ^ APP BAR NAV-->
-    <v-app-bar fixed elevate-on-scroll height="80" color="white">
+    <v-app-bar scroll-behavior="elevate" height="80" color="white">
       <v-spacer></v-spacer>
 
       <!-- // ^ MENU -->
-      <v-menu :close-on-content-click=vuetify.closeOnContentClick offset-y transition="slide-y-transition">
-        <!-- // TODO: Make menu open lower under avatar (offset-y is not enough). Vuetify is adding the position of the menu using an inline style tag. !important is not working as a internal class or inline style-->
+      <v-menu :close-on-content-click=vuetify.closeOnContentClick location="bottom end" offset="8" transition="slide-y-transition">
 
         <!-- // Avatar is activator for menu -->
-        <template v-slot:activator="{on}">
-            <v-btn fab v-on="on">
+        <template v-slot:activator="{ props }">
+            <v-btn icon size="60" class="mr-4" v-bind="props">
               <v-avatar size="52">
                 <v-img :src="profile_image"></v-img>
               </v-avatar>
             </v-btn>
         </template>
- 
+
 
         <!-- // Menu is a card made up of lists -->
         <v-card>
 
           <!-- // First list is avatar with display name and sharing status -->
           <v-list>
-            <v-list-item>
-              <v-list-item-avatar>
-                <img :src="profile_image" alt="Profile picture">
-              </v-list-item-avatar>   
-              <v-list-item-content>
-                <v-list-item-title>
-                  {{display_name}}
-                </v-list-item-title>
-                <v-list-item-subtitle>
-                  Sharing <span v-if="sharing">On</span><span v-if="!sharing">Off</span>
-                </v-list-item-subtitle>
-              </v-list-item-content>
+            <v-list-item :prepend-avatar="profile_image" :title="display_name">
+              <v-list-item-subtitle>
+                Sharing <span v-if="sharing">On</span><span v-if="!sharing">Off</span>
+              </v-list-item-subtitle>
             </v-list-item>
           </v-list>
 
@@ -44,17 +35,12 @@
           <!-- // Second list is sharing switch and logout button-->
           <v-list>
             <v-list-item>
-              <v-list-item-action>
-                <v-switch inset v-model="sharing" color="#1DB954" label=" Sharing" id="menuShareSwitch">
-                  <!-- // TODO: Sharing label is too close to the switch -->
-                </v-switch>
-              </v-list-item-action>
+              <v-switch inset v-model="sharing" color="#1DB954" label="Sharing" id="menuShareSwitch" hide-details>
+              </v-switch>
             </v-list-item>
 
             <v-list-item>
-              <v-list-item-action>
-                <v-btn block color="#1DB954" class="white--text" @click="logout()">Log Out</v-btn>
-              </v-list-item-action>
+              <v-btn block color="#1DB954" class="text-white" @click="logout()">Log Out</v-btn>
             </v-list-item>
           </v-list>
 
@@ -85,10 +71,10 @@
     <!-- // ^ DISPLAY NAME -->
     <v-row>
       <v-col align="center">
-        <span class="display-3 font-weight-thin">{{display_name}}</span>
+        <span class="text-h2 font-weight-thin">{{display_name}}</span>
         
-        <span class="display-3 font-weight-thin" v-if="compareData" style="display: inline;">
-          <span class="display-1 font-weight-light"> and</span> {{sharedUser.profile.display_name}} 
+        <span class="text-h2 font-weight-thin" v-if="compareData" style="display: inline;">
+          <span class="text-h4 font-weight-light"> and</span> {{sharedUser.profile.display_name}} 
         </span>
       </v-col>
     </v-row>
@@ -105,6 +91,9 @@
       </v-col>
     </v-row>
 
+    <!-- // Sections below read listening_data by index, so wait until it has loaded -->
+    <template v-if="dataArrived">
+
     <!-- // ^ AT A GLANCE -->
     <v-row>
 
@@ -112,7 +101,7 @@
 
         <v-row class="mb-5">
           <v-col>
-            <h2 class="display-1">At a Glance <span v-if="compareData">for You</span></h2>
+            <h2 class="text-h4">At a Glance <span v-if="compareData">for You</span></h2>
           </v-col>
         </v-row>
 
@@ -131,7 +120,7 @@
 
         <v-row>
           <v-col>
-            <h2 class="display-1">At a Glance <span v-if="compareData">for {{sharedUser.profile.display_name}}</span></h2>
+            <h2 class="text-h4">At a Glance <span v-if="compareData">for {{sharedUser.profile.display_name}}</span></h2>
           </v-col>
         </v-row>
 
@@ -156,14 +145,14 @@
       <v-col>
 
         <!-- // List headline  -->
-        <h2 :align="align" class="display-1 mb-7">Your Top Artists From              
+        <h2 :align="align" class="text-h4 mb-7">Your Top Artists From              
           <span v-if="Number(artistTimeFrame)===0">the Last Month</span>
           <span v-if="Number(artistTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(artistTimeFrame)===2">All Time</span>
         </h2>
 
         <!-- // List Radio Group for time frame -->
-        <v-radio-group v-model="artistTimeFrame" row mandatory>
+        <v-radio-group v-model="artistTimeFrame" inline>
           <v-radio label="Last Month" value="0" color="#1DB954"></v-radio>
           <v-radio label="Last 6 Months" value="1" color="#1DB954"></v-radio>
           <v-radio label="All Time" value="2" color="#1DB954"></v-radio>
@@ -182,7 +171,7 @@
       <v-col v-if="compareData">
 
 
-        <h2 :align="align" class="display-1 mb-7">{{sharedUser.profile.display_name}}'s Top Artists From           
+        <h2 :align="align" class="text-h4 mb-7">{{sharedUser.profile.display_name}}'s Top Artists From           
           <span v-if="Number(artistTimeFrame)===0">the Last Month</span>
           <span v-if="Number(artistTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(artistTimeFrame)===2">All Time</span>
@@ -208,13 +197,13 @@
 
       <v-col>
 
-        <h2 :align="align" class="display-1 mb-7">Your Top Tracks From 
+        <h2 :align="align" class="text-h4 mb-7">Your Top Tracks From 
           <span v-if="Number(trackTimeFrame)===0">the Last Month</span>
           <span v-if="Number(trackTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(trackTimeFrame)===2">All Time</span>
         </h2>
 
-        <v-radio-group v-model="trackTimeFrame" row mandatory>
+        <v-radio-group v-model="trackTimeFrame" inline>
           <v-radio label="Last Month" value="0" color="#1DB954"></v-radio>
           <v-radio label="Last 6 Months" value="1" color="#1DB954"></v-radio>
           <v-radio label="All Time" value="2" color="#1DB954"></v-radio>
@@ -229,7 +218,7 @@
 
       <v-col v-if="compareData">
 
-        <h2 :align="align" class="display-1 mb-7">{{sharedUser.profile.display_name}}'s Top Artists From
+        <h2 :align="align" class="text-h4 mb-7">{{sharedUser.profile.display_name}}'s Top Artists From
           <span v-if="Number(trackTimeFrame)===0">the Last Month</span>
           <span v-if="Number(trackTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(trackTimeFrame)===2">All Time</span>
@@ -253,13 +242,13 @@
     <!-- // ^ TOP GENRE -->
     <v-row>
       <v-col>
-        <h2 :align="align" class="display-1 mb-7">Your Top Genres from
+        <h2 :align="align" class="text-h4 mb-7">Your Top Genres from
           <span v-if="Number(genreTimeFrame)===0">the Last Month</span>
           <span v-if="Number(genreTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(genreTimeFrame)===2">All Time</span>
         </h2>
 
-        <v-radio-group v-model="genreTimeFrame" row mandatory>
+        <v-radio-group v-model="genreTimeFrame" inline>
           <v-radio label="Last Month" value="0" color="#1DB954"></v-radio>
           <v-radio label="Last 6 Months" value="1" color="#1DB954"></v-radio>
           <v-radio label="All Time" value="2" color="#1DB954"></v-radio>
@@ -274,7 +263,7 @@
 
       <!-- // TODO: conditionally render shared user word cloud -->
       <v-col v-if="compareData">
-        <h2 :align="align" class="display-1 mb-7">{{sharedUser.profile.display_name}}'s Top Genres from
+        <h2 :align="align" class="text-h4 mb-7">{{sharedUser.profile.display_name}}'s Top Genres from
           <span v-if="Number(genreTimeFrame)===0">the Last Month</span>
           <span v-if="Number(genreTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(genreTimeFrame)===2">All Time</span>
@@ -299,6 +288,8 @@
         <!-- // TODO: conditionally render sharedUser chart -->
       </v-col>
     </v-row>
+
+    </template>
 
     <!-- // ^ SHARE-LINK COMPONENT -->
     <share-link :shareable_link="shareable_link" :sharing="sharing" @updateSharing="sharing = $event"></share-link>
@@ -333,9 +324,9 @@ export default {
       sharing: false,
       sharedUserExists: false,
       compareData: false,
-      artistTimeFrame: 0,
-      trackTimeFrame: 0,
-      genreTimeFrame: 0,
+      artistTimeFrame: "0",
+      trackTimeFrame: "0",
+      genreTimeFrame: "0",
       vuetify: {
         closeOnContentClick: false
       },
@@ -352,14 +343,14 @@ export default {
   watch: {
     sharing() {
       // console.log(this.sharing);
-      api.setShare({ id: this.user_id, share: this.sharing}, localStorage.getItem("apitoken"), this).then((res)=> {
+      api.setShare({ id: this.user_id, share: this.sharing}, localStorage.getItem("apitoken")).then((res)=> {
         return res
       }).catch(e=> {
         if (e.status === 401) {
-          api.getToken({id: this.user_id, display_name: this.display_name}, this).then((token)=> {
+          api.getToken({id: this.user_id, display_name: this.display_name}).then((token)=> {
             localStorage.setItem("apitoken", token);
 
-            api.setShare({ id: this.user_id, share: this.sharing}, localStorage.getItem("apitoken"), this).then(()=> {}).catch((err)=>{return err;})
+            api.setShare({ id: this.user_id, share: this.sharing}, localStorage.getItem("apitoken")).then(()=> {}).catch((err)=>{return err;})
 
             }).catch(err=> {
               return err;
@@ -569,8 +560,8 @@ export default {
 
           // ^ Request current user's profile and data from Spotify
           try {
-            listeningData = await api.getUserListeningData(spotifyToken, this);
-            profileData = await api.getCurrentUserProfile(spotifyToken, this);
+            listeningData = await api.getUserListeningData(spotifyToken);
+            profileData = await api.getCurrentUserProfile(spotifyToken);
           } catch (e) {
             if (e & e.status === 401) {
               localStorage.removeItem("user");
@@ -617,7 +608,7 @@ export default {
           //! GET JWT TOKEN FROM BACKEND HERE 
           try {
             let token = await api.getToken({id: profileData.id, display_name: 
-            profileData.display_name}, this);
+            profileData.display_name});
             localStorage.setItem("apitoken", token);
           } catch(e) {
             // TODO: Give an error message here, maybe "application is not available right now"
@@ -626,7 +617,7 @@ export default {
 
           // ^ Save the filtered and compressed data in the db
           try { 
-            await api.saveUser(filteredListeningData, this);
+            await api.saveUser(filteredListeningData);
             //console.log("Successfully stored user's profile in database")
           } catch(e) {
             // TODO: If error saving to db, push user back to login, or, again give application not available message
@@ -652,21 +643,21 @@ export default {
           // ^ Set up Vue data vars 
           this.display_name =  profileData.display_name;
           this.user_id =  profileData.id;
-          this.shareable_link = `${process.env.VUE_APP_FRONTEND_URL}/user/${this.user_id}`;
+          this.shareable_link = `${import.meta.env.VUE_APP_FRONTEND_URL}/user/${this.user_id}`;
 
 
           let token = localStorage.getItem("apitoken");
           let sharing; 
           try {
-            sharing = await api.getShare(token, this);
+            sharing = await api.getShare(token);
             this.sharing = sharing.body;
           } catch(e) {
             if (e.status === 401) {
               try {
-                let token = await api.getToken({id: this.user_id, display_name: this.display_name}, this);
+                let token = await api.getToken({id: this.user_id, display_name: this.display_name});
                 localStorage.setItem("apitoken", token);
 
-                sharing = await api.getShare(token, this);
+                sharing = await api.getShare(token);
                 this.sharing = sharing.body;
 
               } catch (e) {
@@ -711,7 +702,7 @@ export default {
           let id = JSON.parse(localStorage.getItem("user")).id;
           let display_name = JSON.parse(localStorage.getItem("user")).display_name;
           try {
-            token = await api.getToken({id, display_name}, this);
+            token = await api.getToken({id, display_name});
             localStorage.setItem("apitoken", token);
           } catch(e) {
             // TODO: Decide what to do with a JWT error
@@ -737,7 +728,7 @@ export default {
             this.sharedUserExists = true;
 
             try { 
-              let user = await api.getUser(sharedUserId, this);
+              let user = await api.getUser(sharedUserId);
 
               // TODO: No need to store other user in vuex store, only need id in there
               this.$store.state.sharedUser.profile = user.body.profile;
@@ -778,14 +769,14 @@ export default {
 
           let userData;
           try {
-            userData = await api.getCurrentUser(token, this);
+            userData = await api.getCurrentUser(token);
           } catch(e) {
             if (e.status === 401) {
               try {
-                let token = await api.getToken({id: JSON.parse(localStorage.getItem("user")).id, display_name: JSON.parse(localStorage.getItem("user")).display_name }, this);
+                let token = await api.getToken({id: JSON.parse(localStorage.getItem("user")).id, display_name: JSON.parse(localStorage.getItem("user")).display_name });
                 localStorage.setItem("apitoken", token);
 
-                userData = await api.getCurrentUser(token, this);
+                userData = await api.getCurrentUser(token);
               } catch (e) {
                 // TODO: Deal with error involving getting token, maybe "application error message"
               }
@@ -800,21 +791,21 @@ export default {
         this.display_name = profile.display_name;
         this.user_id = profile.id;
         this.profile_image = profile.profile_image;
-        this.shareable_link = `${process.env.VUE_APP_FRONTEND_URL}/user/${this.user_id}`
+        this.shareable_link = `${import.meta.env.VUE_APP_FRONTEND_URL}/user/${this.user_id}`
         let dataArr = JSON.parse(sessionStorage.getItem("data"));
 
         let token = localStorage.getItem("apitoken");
         let sharing; 
         try {
-          sharing = await api.getShare(token, this);
+          sharing = await api.getShare(token);
           this.sharing = sharing.body;
         } catch(e) {
           if (e.status === 401) {
             try {
-              let token = await api.getToken({id: this.user_id, display_name: this.display_name}, this);
+              let token = await api.getToken({id: this.user_id, display_name: this.display_name});
               localStorage.setItem("apitoken", token);
 
-              sharing = await api.getShare(token, this);
+              sharing = await api.getShare(token);
               this.sharing = sharing.body;
             } catch (e) {
               // TODO: Deal with error involving getting token, maybe "application error message"

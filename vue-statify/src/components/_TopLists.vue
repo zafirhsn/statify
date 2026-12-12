@@ -9,16 +9,16 @@
       
       <v-list>
         <v-list-item>
-          <v-list-item-avatar tile size="64" class="custom-avatar">
-            <v-img :src="item.images"></v-img>
-          </v-list-item-avatar>
+          <template v-slot:prepend>
+            <v-avatar rounded size="64" class="custom-avatar">
+              <v-img :src="item.images"></v-img>
+            </v-avatar>
+          </template>
 
-          <v-list-item-content>
-            <v-list-item-title>
-              <span v-if="listType==='artists'" :class ="similaritiesComp[item.id] > 1 && compareData ? 'similar' : 'not-similar'"> {{index+1}}. {{item.name}}</span>
-              <span v-if="listType==='tracks'" :class ="similaritiesComp[item.id] > 1 && compareData ? 'similar' : 'not-similar'">{{index+1}}. {{item.name}} by {{item.artists.name}}</span>
-            </v-list-item-title>
-          </v-list-item-content>
+          <v-list-item-title>
+            <span v-if="listType==='artists'" :class ="similaritiesComp[item.id] > 1 && compareData ? 'similar' : 'not-similar'"> {{index+1}}. {{item.name}}</span>
+            <span v-if="listType==='tracks'" :class ="similaritiesComp[item.id] > 1 && compareData ? 'similar' : 'not-similar'">{{index+1}}. {{item.name}} by {{item.artists.name}}</span>
+          </v-list-item-title>
         </v-list-item>
       </v-list>
 
@@ -39,7 +39,7 @@
       data: Object,
       compareData: Boolean,
       listType: String,
-      timeFrame: Number,
+      timeFrame: [Number, String],
       similarities: Object
     },
     computed: {

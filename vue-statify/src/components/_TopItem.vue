@@ -2,19 +2,19 @@
 
 
   <v-col>
-    <p class="headline font-weight-light">Top {{Uppercasetype}}</p>
+    <p class="text-h5 font-weight-light headline">Top {{Uppercasetype}}</p>
 
     <v-list>
       <v-list-item class="center-list-item">
-        <v-list-item-avatar tile size="64" class="custom-avatar" v-if="images">
-          <v-img :src="images"></v-img>
-        </v-list-item-avatar>
+        <template v-slot:prepend v-if="images">
+          <v-avatar rounded size="64" class="custom-avatar">
+            <v-img :src="images"></v-img>
+          </v-avatar>
+        </template>
 
-        <v-list-item-content class="center-list-content">
-          <v-list-item-title>
-            {{Uppercasename}}
-          </v-list-item-title>
-        </v-list-item-content>
+        <v-list-item-title class="center-list-content">
+          {{Uppercasename}}
+        </v-list-item-title>
       </v-list-item>
     </v-list>
     
@@ -50,7 +50,7 @@
     .center-list-item {
       justify-content: center;
     }
-    .center-list-content {
+    .center-list-item :deep(.v-list-item__content) {
       flex: none;
     }
     .headline {

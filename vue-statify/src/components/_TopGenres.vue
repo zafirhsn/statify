@@ -8,12 +8,9 @@
   
       <v-list>
         <v-list-item>
-
-          <v-list-item-content>
-            <v-list-item-title>
-              <span :class="similaritiesComp[item[0]] > 1 && compareData ? 'similar' : 'not-similar'">{{index+1}}. {{item[0]}}</span>
-            </v-list-item-title>
-          </v-list-item-content>
+          <v-list-item-title>
+            <span :class="similaritiesComp[item[0]] > 1 && compareData ? 'similar' : 'not-similar'">{{index+1}}. {{item[0]}}</span>
+          </v-list-item-title>
         </v-list-item>
       </v-list>
 
@@ -34,7 +31,7 @@
       data: Array,
       compareData: Boolean,
       listType: String,
-      timeFrame: String,
+      timeFrame: [String, Number],
       similarities: Object
     },
     methods: {
