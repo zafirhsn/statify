@@ -1,7 +1,7 @@
 <template>
   
   <v-col align="center" class="my-10" >
-    <p class="title">You and {{sharedUser.profile.display_name}} have <span class="display-2">{{numCommon}}</span> {{type}} in common from {{timeFrameText}}</p>
+    <p class="text-h6">You and {{sharedUser.profile.display_name}} have <span class="text-h3">{{numCommon}}</span> {{type}} in common from {{timeFrameText}}</p>
 
   </v-col>
   
@@ -13,7 +13,7 @@ export default {
   props: {
     sharedUser: Object,
     user: Object,
-    timeFrame: String,
+    timeFrame: [String, Number],
     type: String
   },
   data() {

@@ -2,9 +2,9 @@
   <v-container>
     <!-- Navbar Here -->
     <!-- Conditionally render button if user is not logged in -->
-    <v-app-bar fixed elevate-on-scroll height="80" color="white">
+    <v-app-bar scroll-behavior="elevate" height="80" color="white">
       <v-spacer></v-spacer>
-      <v-btn rounded color="#1DB954" class="white--text" @click="login()"><img src="../assets//Spotify_Icon_RGB_White.png">Connect to Spotify</v-btn>
+      <v-btn rounded variant="flat" color="#1DB954" class="text-white mr-4" @click="login()"><img src="../assets//Spotify_Icon_RGB_White.png">Connect to Spotify</v-btn>
     </v-app-bar>
 
     <!-- //^ Profile Picture Here --> 
@@ -17,9 +17,12 @@
     <!-- //^ Welcome message -->
     <v-row>
       <v-col align="center">
-        <span class="display-3 font-weight-thin">{{display_name}}</span>
+        <span class="text-h2 font-weight-thin">{{display_name}}</span>
       </v-col>
     </v-row>
+
+    <!-- //^ Sections below read listening_data by index, so wait until it has loaded -->
+    <template v-if="listening_data.artists.length">
 
     <!-- //^ At a Glance  -->
     <v-row>
@@ -27,7 +30,7 @@
 
         <v-row class="mb-5">
           <v-col>
-            <h2 class="display-1">At a Glance for {{display_name}}</h2>
+            <h2 class="text-h4">At a Glance for {{display_name}}</h2>
           </v-col>
         </v-row>
         <v-row>  
@@ -49,14 +52,14 @@
       <v-col>
 
 
-        <h2 align="start" class="display-1 mb-7">{{display_name}}'s Top Artists From           
+        <h2 align="start" class="text-h4 mb-7">{{display_name}}'s Top Artists From           
           <span v-if="Number(artistTimeFrame)===0">the Last Month</span>
           <span v-if="Number(artistTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(artistTimeFrame)===2">All Time</span>
         </h2>
 
         <!-- List Radio Group for time frame -->
-        <v-radio-group v-model="artistTimeFrame" row mandatory>
+        <v-radio-group v-model="artistTimeFrame" inline>
           <v-radio label="Last Month" value="0" color="#1DB954"></v-radio>
           <v-radio label="Last 6 Months" value="1" color="#1DB954"></v-radio>
           <v-radio label="All Time" value="2" color="#1DB954"></v-radio>
@@ -72,13 +75,13 @@
     <!-- //^ Top Tracks -->
     <v-row>
       <v-col>
-        <h2 align="start" class="display-1 mb-7">{{display_name}}'s Top Tracks From           
+        <h2 align="start" class="text-h4 mb-7">{{display_name}}'s Top Tracks From           
           <span v-if="Number(trackTimeFrame)===0">the Last Month</span>
           <span v-if="Number(trackTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(trackTimeFrame)===2">All Time</span>
         </h2>
 
-        <v-radio-group v-model="trackTimeFrame" row mandatory>
+        <v-radio-group v-model="trackTimeFrame" inline>
           <v-radio label="Last Month" value="0" color="#1DB954"></v-radio>
           <v-radio label="Last 6 Months" value="1" color="#1DB954"></v-radio>
           <v-radio label="All Time" value="2" color="#1DB954"></v-radio>
@@ -92,13 +95,13 @@
     <!-- //^ Top Genres List -->
     <v-row>
       <v-col>
-        <h2 :align="align" class="display-1 mb-7">{{display_name}}'s Top Genres from
+        <h2 :align="align" class="text-h4 mb-7">{{display_name}}'s Top Genres from
           <span v-if="Number(genreTimeFrame)===0">the Last Month</span>
           <span v-if="Number(genreTimeFrame)===1">the Last 6 Months</span>
           <span v-if="Number(genreTimeFrame)===2">All Time</span>
         </h2>
 
-        <v-radio-group v-model="genreTimeFrame" row mandatory>
+        <v-radio-group v-model="genreTimeFrame" inline>
           <v-radio label="Last Month" value="0" color="#1DB954"></v-radio>
           <v-radio label="Last 6 Months" value="1" color="#1DB954"></v-radio>
           <v-radio label="All Time" value="2" color="#1DB954"></v-radio>
@@ -109,6 +112,8 @@
         </top-genres>
       </v-col>
     </v-row>
+
+    </template>
 
 
   </v-container>
@@ -135,9 +140,9 @@ import _TopGenres from './_TopGenres.vue';
         errMsg: "",
         dataArrived: false,
         compareData: false,
-        artistTimeFrame: 0,
-        trackTimeFrame: 0,
-        genreTimeFrame: 0
+        artistTimeFrame: "0",
+        trackTimeFrame: "0",
+        genreTimeFrame: "0"
       }
     },
     computed: {
@@ -191,7 +196,7 @@ import _TopGenres from './_TopGenres.vue';
     created() {
 
       // ^ Get the shared user's information from db
-      api.getUser(this.$store.state.sharedUser.id, this).then(res=> {
+      api.getUser(this.$store.state.sharedUser.id).then(res=> {
 
         this.display_name = res.body.profile.display_name;
         this.user_id = res.body.profile.id;

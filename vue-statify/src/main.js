@@ -1,35 +1,33 @@
-import Vue from 'vue';
+import { createApp } from 'vue';
+import { createRouter, createWebHistory } from 'vue-router';
 import App from './App.vue';
-import VueResource from 'vue-resource'
-import VueRouter from 'vue-router';
-import {routes} from './routes.js'
-import {store} from './store/store'
+import { routes } from './routes.js'
+import { store } from './store/store'
 import vuetify from './plugins/vuetify';
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
 
-Bugsnag.start({
-  apiKey: process.env.VUE_APP_BUGSNAG_API_KEY,
-  plugins: [new BugsnagPluginVue()]
+const router = createRouter({
+  history: createWebHistory(),
+  routes
 })
 
-const bugsnagVue = Bugsnag.getPlugin('vue');
-bugsnagVue.installVueErrorHandler(Vue);
-window.Bugsnag = Bugsnag;
+const app = createApp(App);
 
-Vue.config.productionTip = false
+// Bugsnag throws without an API key, so only start it where one is set
+// (Netlify), letting the app run locally without it.
+const bugsnagApiKey = import.meta.env.VUE_APP_BUGSNAG_API_KEY;
+if (bugsnagApiKey) {
+  Bugsnag.start({
+    apiKey: bugsnagApiKey,
+    plugins: [new BugsnagPluginVue()]
+  })
+  window.Bugsnag = Bugsnag;
+  app.use(Bugsnag.getPlugin('vue'));
+}
 
-Vue.use(VueResource);
-Vue.use(VueRouter);
+app.use(router);
+app.use(store);
+app.use(vuetify);
 
-const router = new VueRouter({
-  routes,
-  mode: 'history'
-})
-
-new Vue({
-  render: h => h(App),
-  router,
-  vuetify,
-  store
-}).$mount('#app')
+app.mount('#app');

@@ -4,14 +4,14 @@
 
     <v-col align="center">
 
-      <v-switch inset color="#1DB954" label="Compare Data" v-model="compareData" class="label-compare mb-n6" @click="compare()" v-if="sharedUserExists" ></v-switch>
+      <v-switch inset color="#1DB954" label="Compare Data" :model-value="compareData" class="label-compare mb-n6" @update:model-value="compare" v-if="sharedUserExists" ></v-switch>
 
-      <v-switch inset color="#1DB954" label="Share Link" messages="Anyone with this link can view your data" v-model="sharing" class="label" @click="share()">Share</v-switch>
+      <v-switch inset color="#1DB954" label="Share Link" messages="Anyone with this link can view your data" :model-value="sharing" class="label" @update:model-value="share"></v-switch>
 
       <v-fade-transition>
         <v-row justify="center" v-if="sharing">
           <v-col sm="6" md="5" lg="4" xl="3" align="center">
-            <v-text-field class="mt-8" outlined ref="shareInput" color="#1DB954" :value="shareable_link"></v-text-field>
+            <v-text-field class="mt-8" variant="outlined" ref="shareInput" color="#1DB954" :model-value="shareable_link"></v-text-field>
             <v-btn style="display:inline-block" @click="copyLink()">Copy Link</v-btn>
           </v-col>
         </v-row>
@@ -31,12 +31,13 @@
       sharedUserExists: Boolean,
       compareData: Boolean
     },
+    emits: ["updateSharing", "updateCompare"],
     methods: {
-      share() {
-        this.$emit("updateSharing", this.sharing);
+      share(value) {
+        this.$emit("updateSharing", value);
       },
-      compare() {
-        this.$emit("updateCompare", this.compareData);
+      compare(value) {
+        this.$emit("updateCompare", value);
       },
       copyLink() {
         if (this.sharing) {

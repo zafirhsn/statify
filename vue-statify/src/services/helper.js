@@ -1,4 +1,3 @@
-import querystring from 'querystring';
 import LZ from 'lz-string';
 
 
@@ -28,14 +27,14 @@ export default {
   },
   generateAuthorizationString() {
     let state = this.generateRandomString();
-    let url  = "https://accounts.spotify.com/authorize?" + 
-    querystring.stringify({
+    let url  = "https://accounts.spotify.com/authorize?" +
+    new URLSearchParams({
       client_id: "d4557495633b429a85292698a89e5978",
       response_type: "token",
-      redirect_uri: `${process.env.VUE_APP_FRONTEND_URL}/dashboard`,
+      redirect_uri: `${import.meta.env.VUE_APP_FRONTEND_URL}/dashboard`,
       state: state,
       scope: "user-read-private user-read-email user-top-read playlist-modify-public playlist-modify-private"
-    });
+    }).toString();
     return {state, url};
   },
   /** 
