@@ -10,8 +10,6 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@bugsnag/js": "^9.1.0",
-    "@bugsnag/plugin-vue": "^9.1.0",
     "@mdi/font": "^7.4.47",
     "d3-cloud": "^1.2.9",
     "lz-string": "^1.5.0",
